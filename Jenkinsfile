@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    environment {
+        SONAR_TOKEN = credentials('SONAR_TOKEN')
+    }
+
     stages {
         stage('Git Checkout') {
             steps {
@@ -25,14 +29,25 @@ pipeline {
                 sh 'mvn package'
             }
         }
+
+        stage('SonarQube Analysis') {
+            steps {
+                sh '''
+                mvn verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+                -Dsonar.projectKey=saninksanku-byte_AWS-CICD-Project \
+                -Dsonar.organization=saninksanku-byte \
+                -Dsonar.token=$SONAR_TOKEN
+                '''
+            }
+        }
     }
 
     post {
         success {
-            echo 'Maven Build Successful!'
+            echo 'Build and SonarQube Analysis Successful!'
         }
         failure {
-            echo 'Build Failed!'
+            echo 'Build or SonarQube Analysis Failed!'
         }
     }
 }
