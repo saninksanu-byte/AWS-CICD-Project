@@ -2,28 +2,37 @@ pipeline {
     agent any
 
     stages {
-        stage('Welcome') {
-            steps {
-                echo 'AWS CI/CD Project Started!'
-            }
-        }
-
         stage('Git Checkout') {
             steps {
-                echo 'GitHub Integration Successful!'
+                checkout scm
             }
         }
 
         stage('Build') {
             steps {
-                echo 'Maven Build Stage'
+                sh 'mvn clean compile'
             }
         }
 
         stage('Test') {
             steps {
-                echo 'Testing Stage'
+                sh 'mvn test'
             }
+        }
+
+        stage('Package') {
+            steps {
+                sh 'mvn package'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Maven Build Successful!'
+        }
+        failure {
+            echo 'Build Failed!'
         }
     }
 }
