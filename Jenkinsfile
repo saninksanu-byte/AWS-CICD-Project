@@ -34,7 +34,7 @@ pipeline {
             steps {
                 sh '''
                 mvn verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
-                -Dsonar.projectKey=saninksanku-byte_AWS-CICD-Project \
+                -Dsonar.projectKey=saninksanu-byte_AWS-CICD-Project\
                 -Dsonar.organization=saninksanu-byte \
                 -Dsonar.token=$SONAR_TOKEN
                 '''
