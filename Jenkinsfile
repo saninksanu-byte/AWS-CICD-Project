@@ -34,29 +34,29 @@ pipeline {
             steps {
                 sh '''
                 mvn verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
-                -Dsonar.projectKey=saninksanu-byte_AWS-CICD-Project\
+                -Dsonar.projectKey=saninksanu-byte_AWS-CICD-Project \
                 -Dsonar.organization=saninksanu-byte \
                 -Dsonar.token=$SONAR_TOKEN
                 '''
             }
         }
+
+        stage('Upload to S3') {
+            steps {
+                sh '''
+                aws s3 cp target/aws-cicd-project-1.0-SNAPSHOT.jar \
+                s3://aws-cicd-artifacts-sanin-2026-1214/
+                '''
+            }
+        }
     }
 
-    stage('Upload to S3') {
-    steps {
-        sh '''
-        aws s3 cp target/aws-cicd-project-1.0-SNAPSHOT.jar \
-        s3://aws-cicd-artifacts-sanin-2026-1214/
-        '''
-    }
- }
-    
     post {
         success {
-            echo 'Build and SonarQube Analysis Successful!'
+            echo 'Build, Test, SonarQube Analysis and S3 Upload Successful!'
         }
         failure {
-            echo 'Build or SonarQube Analysis Failed!'
+            echo 'CI/CD Pipeline Failed!'
         }
     }
 }
