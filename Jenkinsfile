@@ -1,4 +1,3 @@
-```groovy
 pipeline {
     agent any
 
@@ -53,9 +52,7 @@ pipeline {
 
         stage('Deploy to EC2') {
             steps {
-                sh '''
-                java -jar target/aws-cicd-project-1.0-SNAPSHOT.jar
-                '''
+                sh 'java -jar target/aws-cicd-project-1.0-SNAPSHOT.jar'
             }
         }
     }
@@ -64,10 +61,8 @@ pipeline {
         success {
             echo 'Build, Test, SonarQube Analysis, S3 Upload and EC2 Deployment Successful!'
         }
-
         failure {
             echo 'CI/CD Pipeline Failed!'
         }
     }
 }
-```
