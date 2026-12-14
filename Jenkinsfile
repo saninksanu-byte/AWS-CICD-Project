@@ -42,6 +42,15 @@ pipeline {
         }
     }
 
+    stage('Upload to S3') {
+    steps {
+        sh '''
+        aws s3 cp target/aws-cicd-project-1.0-SNAPSHOT.jar \
+        s3://aws-cicd-artifacts-sanin-2026-1214/
+        '''
+    }
+ }
+    
     post {
         success {
             echo 'Build and SonarQube Analysis Successful!'
