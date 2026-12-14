@@ -58,11 +58,22 @@ pipeline {
     }
 
     post {
-        success {
-            echo 'Build, Test, SonarQube Analysis, S3 Upload and EC2 Deployment Successful!'
-        }
-        failure {
-            echo 'CI/CD Pipeline Failed!'
-        }
+    success {
+        echo 'CI/CD Pipeline Successful!'
+        slackSend(
+            channel: 'C0CSAJ09M3L',
+            color: 'good',
+            message: "SUCCESS: ${env.JOB_NAME} #${env.BUILD_NUMBER} completed successfully. ${env.BUILD_URL}"
+        )
     }
-}
+
+    failure {
+        echo 'CI/CD Pipeline Failed!'
+        slackSend(
+            channel: 'C0CSAJ09M3L',
+            color: 'danger',
+            message: "FAILURE: ${env.JOB_NAME} #${env.BUILD_NUMBER} failed. ${env.BUILD_URL}"
+      )
+      }
+   }
+    
