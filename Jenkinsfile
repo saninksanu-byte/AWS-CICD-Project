@@ -1,3 +1,4 @@
+```groovy
 pipeline {
     agent any
 
@@ -62,6 +63,18 @@ pipeline {
         success {
             echo 'CI/CD Pipeline Successful!'
 
+            sh """
+            cat > /var/www/html/status.json <<EOF
+{
+  "project": "AWS CI/CD Project",
+  "buildNumber": "${env.BUILD_NUMBER}",
+  "buildStatus": "SUCCESS",
+  "deploymentStatus": "SUCCESS",
+  "message": "Build ${env.BUILD_NUMBER} completed successfully"
+}
+EOF
+            """
+
             slackSend(
                 channel: 'C0CSAJ09M3L',
                 color: 'good',
@@ -72,6 +85,18 @@ pipeline {
         failure {
             echo 'CI/CD Pipeline Failed!'
 
+            sh """
+            cat > /var/www/html/status.json <<EOF
+{
+  "project": "AWS CI/CD Project",
+  "buildNumber": "${env.BUILD_NUMBER}",
+  "buildStatus": "FAILURE",
+  "deploymentStatus": "FAILURE",
+  "message": "Build ${env.BUILD_NUMBER} failed"
+}
+EOF
+            """
+
             slackSend(
                 channel: 'C0CSAJ09M3L',
                 color: 'danger',
@@ -80,3 +105,4 @@ pipeline {
         }
     }
 }
+```
