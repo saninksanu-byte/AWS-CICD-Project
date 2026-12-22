@@ -1,4 +1,5 @@
- pipeline {
+```groovy
+pipeline {
     agent any
 
     environment {
@@ -74,6 +75,31 @@
                 sh 'java -jar target/aws-cicd-project-1.0-SNAPSHOT.jar'
             }
         }
+
+        stage('Backend Deploy') {
+            steps {
+                sh '''
+                pkill -f '[b]ackend-0.0.1-SNAPSHOT.jar' || true
+
+                sleep 2
+
+                nohup java -jar backend/target/backend-0.0.1-SNAPSHOT.jar \
+                > /tmp/aws-cicd-backend.log 2>&1 < /dev/null &
+
+                for attempt in $(seq 1 30); do
+                    if curl -fsS http://localhost:8081/api/health; then
+                        echo "Backend deployment successful!"
+                        exit 0
+                    fi
+                    sleep 2
+                done
+
+                echo "Backend deployment failed!"
+                cat /tmp/aws-cicd-backend.log
+                exit 1
+                '''
+            }
+        }
     }
 
     post {
@@ -122,3 +148,4 @@ EOF
         }
     }
 }
+```
