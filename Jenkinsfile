@@ -1,4 +1,4 @@
-pipeline {
+ pipeline {
     agent any
 
     environment {
@@ -28,6 +28,24 @@ pipeline {
         stage('Package') {
             steps {
                 sh 'mvn package'
+            }
+        }
+
+        stage('Backend Build') {
+            steps {
+                sh 'mvn -f backend/pom.xml clean compile'
+            }
+        }
+
+        stage('Backend Test') {
+            steps {
+                sh 'mvn -f backend/pom.xml test'
+            }
+        }
+
+        stage('Backend Package') {
+            steps {
+                sh 'mvn -f backend/pom.xml package'
             }
         }
 
