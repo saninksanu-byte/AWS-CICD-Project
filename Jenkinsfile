@@ -75,20 +75,24 @@ pipeline {
             }
         }
 
-       stage('Backend Deploy') {
-    steps {
-        sh '''
-        sudo cp backend/target/backend-0.0.1-SNAPSHOT.jar /opt/aws-cicd-backend/backend.jar
-        sudo systemctl restart aws-cicd-backend
+        stage('Backend Deploy') {
+            steps {
+                sh '''
+                sudo cp backend/target/backend-0.0.1-SNAPSHOT.jar /opt/aws-cicd-backend/backend.jar
 
-        sleep 10
+                sudo systemctl restart aws-cicd-backend
 
-        curl -fsS http://localhost:8081/api/health
+                sleep 10
 
-        echo "Backend deployment successful!"
-        '''
+                curl -fsS http://localhost:8081/api/health
+
+                echo "Backend deployment successful!"
+                '''
+            }
+        }
+
     }
-}
+
     post {
         success {
             echo 'CI/CD Pipeline Successful!'
