@@ -75,32 +75,20 @@ pipeline {
             }
         }
 
-        stage('Backend Deploy') {
-            steps {
-                sh '''
-                pkill -f '[b]ackend-0.0.1-SNAPSHOT.jar' || true
+       stage('Backend Deploy') {
+    steps {
+        sh '''
+        sudo cp backend/target/backend-0.0.1-SNAPSHOT.jar /opt/aws-cicd-backend/backend.jar
+        sudo systemctl restart aws-cicd-backend
 
-                sleep 2
+        sleep 10
 
-                nohup java -jar backend/target/backend-0.0.1-SNAPSHOT.jar \
-                > /tmp/aws-cicd-backend.log 2>&1 < /dev/null &
+        curl -fsS http://localhost:8081/api/health
 
-                for attempt in $(seq 1 30); do
-                    if curl -fsS http://localhost:8081/api/health; then
-                        echo "Backend deployment successful!"
-                        exit 0
-                    fi
-                    sleep 2
-                done
-
-                echo "Backend deployment failed!"
-                cat /tmp/aws-cicd-backend.log
-                exit 1
-                '''
-            }
-        }
+        echo "Backend deployment successful!"
+        '''
     }
-
+}
     post {
         success {
             echo 'CI/CD Pipeline Successful!'
