@@ -78,9 +78,9 @@ pipeline {
         stage('Backend Deploy') {
             steps {
                 sh '''
-                sudo cp backend/target/backend-0.0.1-SNAPSHOT.jar /opt/aws-cicd-backend/backend.jar
+                cp backend/target/backend-0.0.1-SNAPSHOT.jar /opt/aws-cicd-backend/backend.jar
 
-                sudo systemctl restart aws-cicd-backend
+                sudo -n /usr/bin/systemctl restart aws-cicd-backend
 
                 sleep 10
 
